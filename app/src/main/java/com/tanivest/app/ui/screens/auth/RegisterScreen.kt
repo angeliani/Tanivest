@@ -40,7 +40,6 @@ fun RegisterScreen(
 
     val isLoading = uiState is AuthViewModel.AuthUiState.Loading
 
-    // Kalau registrasi sukses → ke Login
     LaunchedEffect(uiState) {
         when (val state = uiState) {
             is AuthViewModel.AuthUiState.Success -> {

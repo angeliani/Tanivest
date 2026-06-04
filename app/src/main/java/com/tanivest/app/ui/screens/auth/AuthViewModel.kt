@@ -17,6 +17,12 @@ class AuthViewModel : ViewModel() {
         data class Error(val message: String) : AuthUiState
     }
 
+    sealed interface LogoutState {
+        object Idle : LogoutState
+        object Processing : LogoutState
+        object Done : LogoutState
+    }
+
     private val repository = AuthRepository()
 
     private val _uiState = MutableStateFlow<AuthUiState>(AuthUiState.Idle)
@@ -25,8 +31,10 @@ class AuthViewModel : ViewModel() {
     private val _isLoggedIn = MutableStateFlow(repository.isLoggedIn())
     val isLoggedIn: StateFlow<Boolean> = _isLoggedIn.asStateFlow()
 
+    private val _logoutState = MutableStateFlow<LogoutState>(LogoutState.Idle)
+    val logoutState: StateFlow<LogoutState> = _logoutState.asStateFlow()
+
     fun login(email: String, password: String) {
-        // Validasi dasar
         if (email.isBlank() || password.isBlank()) {
             _uiState.value = AuthUiState.Error("Email dan password tidak boleh kosong")
             return
@@ -58,7 +66,6 @@ class AuthViewModel : ViewModel() {
     }
 
     fun register(fullName: String, email: String, password: String) {
-        // Validasi dasar
         if (fullName.isBlank()) {
             _uiState.value = AuthUiState.Error("Nama lengkap tidak boleh kosong")
             return
@@ -89,8 +96,25 @@ class AuthViewModel : ViewModel() {
             }
         }
     }
+    fun logout() {
+        viewModelScope.launch {
+            _logoutState.value = LogoutState.Processing
+            try {
+                repository.logout()
+            } catch (e: Exception) {
+                // Tetap anggap berhasil meski ada network error
+            } finally {
+                _isLoggedIn.value = false
+                _logoutState.value = LogoutState.Done
+            }
+        }
+    }
 
     fun resetState() {
         _uiState.value = AuthUiState.Idle
+    }
+
+    fun resetLogoutState() {
+        _logoutState.value = LogoutState.Idle
     }
 }

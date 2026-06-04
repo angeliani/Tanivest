@@ -20,7 +20,6 @@ import com.tanivest.app.ui.theme.*
 fun TanivestTextField(
     value: String,
     onValueChange: (String) -> Unit,
-    // Terima keduanya: "placeholder" (baru) dan "label" (lama) — pakai salah satu
     placeholder: String = "",
     label: String = "",
     modifier: Modifier = Modifier,

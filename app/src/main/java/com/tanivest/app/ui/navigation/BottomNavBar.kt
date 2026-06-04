@@ -1,8 +1,12 @@
 package com.tanivest.app.ui.navigation
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material.icons.outlined.*
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PieChart
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.PieChart
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -21,21 +25,21 @@ sealed class BottomNavItem(
     val unselectedIcon: ImageVector
 ) {
     object Home : BottomNavItem(
-        route = Screen.Home.route,
-        label = "Home",
-        selectedIcon = Icons.Filled.Home,
+        route          = Screen.Home.route,
+        label          = "Home",
+        selectedIcon   = Icons.Filled.Home,
         unselectedIcon = Icons.Outlined.Home
     )
     object Portfolio : BottomNavItem(
-        route = Screen.Portfolio.route,
-        label = "Portofolio",
-        selectedIcon = Icons.Filled.PieChart,
+        route          = Screen.Portfolio.route,
+        label          = "Portofolio",
+        selectedIcon   = Icons.Filled.PieChart,
         unselectedIcon = Icons.Outlined.PieChart
     )
     object Account : BottomNavItem(
-        route = Screen.Account.route,
-        label = "Akun",
-        selectedIcon = Icons.Filled.Person,
+        route          = Screen.Account.route,
+        label          = "Akun",
+        selectedIcon   = Icons.Filled.Person,
         unselectedIcon = Icons.Outlined.Person
     )
 }
@@ -52,23 +56,26 @@ fun TanivestBottomNavBar(navController: NavController) {
 
     NavigationBar(
         containerColor = White,
-        contentColor = NavSelected,
+        contentColor   = NavSelected,
         tonalElevation = 8.dp
     ) {
         items.forEach { item ->
             val isSelected = currentRoute == item.route
             NavigationBarItem(
                 selected = isSelected,
-                onClick = {
+                onClick  = {
                     if (currentRoute != item.route) {
                         navController.navigate(item.route) {
-                            popUpTo(Screen.Home.route) { saveState = true }
+                            popUpTo(Screen.Home.route) {
+                                saveState    = true
+                                inclusive    = false
+                            }
                             launchSingleTop = true
-                            restoreState = true
+                            restoreState    = true
                         }
                     }
                 },
-                icon = {
+                icon  = {
                     Icon(
                         imageVector = if (isSelected) item.selectedIcon else item.unselectedIcon,
                         contentDescription = item.label
@@ -76,18 +83,18 @@ fun TanivestBottomNavBar(navController: NavController) {
                 },
                 label = {
                     Text(
-                        text = item.label,
+                        text       = item.label,
                         fontFamily = Poppins,
                         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                        fontSize = 11.sp
+                        fontSize   = 11.sp
                     )
                 },
                 colors = NavigationBarItemDefaults.colors(
-                    selectedIconColor = NavSelected,
-                    selectedTextColor = NavSelected,
+                    selectedIconColor   = NavSelected,
+                    selectedTextColor   = NavSelected,
                     unselectedIconColor = NavUnselected,
                     unselectedTextColor = NavUnselected,
-                    indicatorColor = GreenSurface
+                    indicatorColor      = GreenSurface
                 )
             )
         }

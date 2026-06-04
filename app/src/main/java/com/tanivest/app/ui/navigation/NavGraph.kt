@@ -1,7 +1,9 @@
 package com.tanivest.app.ui.navigation
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -11,115 +13,124 @@ import androidx.navigation.navArgument
 import com.tanivest.app.ui.screens.auth.AuthViewModel
 import com.tanivest.app.ui.screens.auth.LoginScreen
 import com.tanivest.app.ui.screens.auth.RegisterScreen
+import com.tanivest.app.ui.screens.checkout.CheckoutScreen
+import com.tanivest.app.ui.screens.deposit.DepositScreen
+import com.tanivest.app.ui.screens.detail.DetailScreen
 import com.tanivest.app.ui.screens.home.HomeScreen
 import com.tanivest.app.ui.screens.home.HomeViewModel
+import com.tanivest.app.ui.screens.listing.ListingScreen
+import com.tanivest.app.ui.screens.news.NewsDetailScreen
+import com.tanivest.app.ui.screens.news.NewsScreen
+import com.tanivest.app.ui.screens.notification.NotificationScreen
+import com.tanivest.app.ui.screens.portfolio.PortfolioScreen
+import com.tanivest.app.ui.screens.profile.ProfileScreen
 import com.tanivest.app.ui.screens.splash.SplashScreen
 
-/**
- * NavGraph.kt — NavGraph utama yang diperbarui untuk Tahap 3.
- * Path: app/src/main/java/com/tanivest/app/ui/navigation/NavGraph.kt
- *
- * HomeViewModel dibuat di sini agar tetap hidup selama navigasi
- * antar bottom-nav items (tidak ter-reset saat berpindah tab).
- */
 @Composable
 fun TanivestNavGraph(
     navController: NavHostController,
     startDestination: String = Screen.Splash.route
 ) {
-    // Satu AuthViewModel untuk Login & Register
-    val authViewModel = remember { AuthViewModel() }
-
-    // HomeViewModel dibuat di sini agar tidak ter-recreate saat berpindah tab
+    val authViewModel: AuthViewModel = viewModel()
     val homeViewModel: HomeViewModel = viewModel()
+    val logoutState by authViewModel.logoutState.collectAsStateWithLifecycle()
 
-    NavHost(
-        navController    = navController,
-        startDestination = startDestination
-    ) {
+    LaunchedEffect(logoutState) {
+        if (logoutState is AuthViewModel.LogoutState.Done) {
+            navController.navigate(Screen.Login.route) {
+                popUpTo(0) { inclusive = true }
+                launchSingleTop = true
+            }
+            authViewModel.resetLogoutState()
+        }
+    }
 
-        // ── SPLASH ────────────────────────────────────────────────────────────
+    NavHost(navController = navController, startDestination = startDestination) {
+
+        // SPLASH
         composable(Screen.Splash.route) {
-            SplashScreen(
+            SplashScreen(navController = navController, authViewModel = authViewModel)
+        }
+
+        // LOGIN
+        composable(Screen.Login.route) {
+            LoginScreen(navController = navController, viewModel = authViewModel)
+        }
+
+        // REGISTER
+        composable(Screen.Register.route) {
+            RegisterScreen(navController = navController, viewModel = authViewModel)
+        }
+
+        // HOME
+        composable(Screen.Home.route) {
+            HomeScreen(navController = navController, viewModel = homeViewModel)
+        }
+
+        // PORTOFOLIO
+        composable(Screen.Portfolio.route) {
+            PortfolioScreen(navController = navController)
+        }
+
+        // ACCOUNT
+        composable(Screen.Account.route) {
+            ProfileScreen(
                 navController = navController,
                 authViewModel = authViewModel
             )
         }
 
-        // ── LOGIN ─────────────────────────────────────────────────────────────
-        composable(Screen.Login.route) {
-            LoginScreen(
-                navController = navController,
-                viewModel     = authViewModel
-            )
-        }
-
-        // ── REGISTER ──────────────────────────────────────────────────────────
-        composable(Screen.Register.route) {
-            RegisterScreen(
-                navController = navController,
-                viewModel     = authViewModel
-            )
-        }
-
-        // ── HOME ──────────────────────────────────────────────────────────────
-        composable(Screen.Home.route) {
-            HomeScreen(
-                navController = navController,
-                viewModel     = homeViewModel
-            )
-        }
-
-        // ── PORTFOLIO (placeholder — Tahap selanjutnya) ───────────────────────
-        composable(Screen.Portfolio.route) {
-            // PortfolioScreen akan diisi di tahap berikutnya
-        }
-
-        // ── ACCOUNT (placeholder) ─────────────────────────────────────────────
-        composable(Screen.Account.route) {
-            // AccountScreen akan diisi di tahap berikutnya
-        }
-
-        // ── DEPOSIT (placeholder) ─────────────────────────────────────────────
+        // DEPOSIT
         composable(Screen.Deposit.route) {
-            // DepositScreen akan diisi di tahap berikutnya
+            DepositScreen(navController = navController)
         }
 
-        // ── NEWS (placeholder) ────────────────────────────────────────────────
-        composable(Screen.News.route) {
-            // NewsScreen akan diisi di tahap berikutnya
-        }
-
-        // ── FUNDING LIST (placeholder) ────────────────────────────────────────
+        // FUNDING LIST
         composable(Screen.FundingList.route) {
-            // FundingListScreen akan diisi di tahap berikutnya
+            ListingScreen(navController = navController)
         }
 
-        // ── FUNDING DETAIL ────────────────────────────────────────────────────
+        // FUNDING DETAIL
         composable(
             route     = Screen.FundingDetail.route,
             arguments = listOf(navArgument("projectId") { type = NavType.StringType })
         ) { backStackEntry ->
-            val projectId = backStackEntry.arguments?.getString("projectId") ?: ""
-            // FundingDetailScreen(navController, projectId) — tahap berikutnya
+            val projectId = backStackEntry.arguments?.getString("projectId")?.toLongOrNull() ?: 0L
+            DetailScreen(navController = navController, projectId = projectId)
         }
 
-        // ── CHECKOUT ──────────────────────────────────────────────────────────
+        // CHECKOUT
         composable(
             route     = Screen.Checkout.route,
             arguments = listOf(navArgument("projectId") { type = NavType.StringType })
         ) { backStackEntry ->
-            val projectId = backStackEntry.arguments?.getString("projectId") ?: ""
-            // CheckoutScreen(navController, projectId) — tahap berikutnya
+            val projectId = backStackEntry.arguments?.getString("projectId")?.toLongOrNull() ?: 0L
+            CheckoutScreen(navController = navController, projectId = projectId)
         }
 
-        // ── HISTORY DETAIL ────────────────────────────────────────────────────
+        // NEWS / BERITA
+        composable(Screen.News.route) {
+            NewsScreen(navController = navController)
+        }
+
+        // NEWS DETAIL
+        composable(
+            route     = Screen.NewsDetail.route,
+            arguments = listOf(navArgument("newsId") { type = NavType.IntType })
+        ) { backStackEntry ->
+            val newsId = backStackEntry.arguments?.getInt("newsId") ?: 1
+            NewsDetailScreen(navController = navController, newsId = newsId)
+        }
+
+        // NOTIFICATION
+        composable(Screen.Notification.route) {
+            NotificationScreen(navController = navController)
+        }
+
+        // HISTORY DETAIL
         composable(
             route     = Screen.HistoryDetail.route,
             arguments = listOf(navArgument("transactionId") { type = NavType.StringType })
-        ) { backStackEntry ->
-            val transactionId = backStackEntry.arguments?.getString("transactionId") ?: ""
-            // HistoryDetailScreen(navController, transactionId) — tahap berikutnya
-        }
+        ) { _ -> }
     }
 }

@@ -35,7 +35,6 @@ fun LoginScreen(
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
-    // Navigasi ke Home kalau login berhasil
     LaunchedEffect(isLoggedIn) {
         if (isLoggedIn) {
             navController.navigate(Screen.Home.route) {
@@ -44,7 +43,6 @@ fun LoginScreen(
         }
     }
 
-    // Tampilkan snackbar kalau ada error
     LaunchedEffect(uiState) {
         if (uiState is AuthViewModel.AuthUiState.Error) {
             scope.launch {
